@@ -8,6 +8,7 @@ import (
 	config2 "github.com/devsy-org/devsy/pkg/config"
 	"github.com/devsy-org/devsy/pkg/devcontainer/config"
 	"github.com/devsy-org/devsy/pkg/ide/codeserver"
+	"github.com/devsy-org/devsy/pkg/ide/opencodeweb"
 	"github.com/devsy-org/devsy/pkg/ide/openvscode"
 	"github.com/devsy-org/devsy/pkg/ide/vscodeweb"
 	"github.com/devsy-org/devsy/pkg/log"
@@ -27,22 +28,24 @@ type browserServer interface {
 // The extension-install path (browserAsyncCmd) leaves settings/host/port unset;
 // the full setup path fills them in.
 type browserServerSpec struct {
-	extensions []string
-	settings   string
-	userName   string
-	host       string
-	port       string
-	values     map[string]config2.OptionValue
+	extensions      []string
+	settings        string
+	userName        string
+	host            string
+	port            string
+	workspaceFolder string
+	values          map[string]config2.OptionValue
 }
 
 // browserIDE describes a single browser-based IDE. The per-IDE differences are
 // data (names, default port, constructor) rather than duplicated control flow.
 type browserIDE struct {
-	name        config2.IDE
-	asyncCmd    string
-	short       string
-	defaultPort int
-	newServer   func(browserServerSpec) browserServer
+	name              config2.IDE
+	asyncCmd          string
+	short             string
+	defaultPort       int
+	installExtensions bool
+	newServer         func(browserServerSpec) browserServer
 }
 
 // browserIDEs is the registry driving both async-extension commands and the
@@ -50,10 +53,11 @@ type browserIDE struct {
 // implementation.
 var browserIDEs = []browserIDE{
 	{
-		name:        config2.IDEOpenVSCode,
-		asyncCmd:    "openvscode-async",
-		short:       "Starts openvscode",
-		defaultPort: openvscode.DefaultVSCodePort,
+		name:              config2.IDEOpenVSCode,
+		asyncCmd:          "openvscode-async",
+		short:             "Starts openvscode",
+		defaultPort:       openvscode.DefaultVSCodePort,
+		installExtensions: true,
 		newServer: func(s browserServerSpec) browserServer {
 			return openvscode.NewOpenVSCodeServer(
 				s.extensions, s.settings, s.userName, s.host, s.port, s.values,
@@ -61,10 +65,11 @@ var browserIDEs = []browserIDE{
 		},
 	},
 	{
-		name:        config2.IDECodeServer,
-		asyncCmd:    "code-server-async",
-		short:       "Starts code-server",
-		defaultPort: codeserver.DefaultCodeServerPort,
+		name:              config2.IDECodeServer,
+		asyncCmd:          "code-server-async",
+		short:             "Starts code-server",
+		defaultPort:       codeserver.DefaultCodeServerPort,
+		installExtensions: true,
 		newServer: func(s browserServerSpec) browserServer {
 			return codeserver.NewCodeServer(codeserver.ServerOptions{
 				Extensions: s.extensions,
@@ -77,10 +82,11 @@ var browserIDEs = []browserIDE{
 		},
 	},
 	{
-		name:        config2.IDEVSCodeWeb,
-		asyncCmd:    "vscode-web-async",
-		short:       "Starts VS Code Web",
-		defaultPort: vscodeweb.DefaultVSCodeWebPort,
+		name:              config2.IDEVSCodeWeb,
+		asyncCmd:          "vscode-web-async",
+		short:             "Starts VS Code Web",
+		defaultPort:       vscodeweb.DefaultVSCodeWebPort,
+		installExtensions: true,
 		newServer: func(s browserServerSpec) browserServer {
 			return vscodeweb.NewVSCodeWeb(vscodeweb.ServerOptions{
 				Extensions: s.extensions,
@@ -89,6 +95,21 @@ var browserIDEs = []browserIDE{
 				Host:       s.host,
 				Port:       s.port,
 				Values:     s.values,
+			})
+		},
+	},
+	{
+		name:        config2.IDEOpenCodeWeb,
+		asyncCmd:    "opencode-web-async",
+		short:       "Starts OpenCode Web",
+		defaultPort: opencodeweb.DefaultOpenCodeWebPort,
+		newServer: func(s browserServerSpec) browserServer {
+			return opencodeweb.NewOpenCodeWeb(opencodeweb.ServerOptions{
+				UserName:        s.userName,
+				Host:            s.host,
+				Port:            s.port,
+				WorkspaceFolder: s.workspaceFolder,
+				Values:          s.values,
 			})
 		},
 	},

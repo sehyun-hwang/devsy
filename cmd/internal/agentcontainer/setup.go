@@ -589,7 +589,8 @@ func (cmd *SetupContainerCmd) installIDE(
 		return cmd.setupVSCode(setupInfo, ide.Options, vscode.FlavorAntigravity)
 	case string(config2.IDEBob):
 		return cmd.setupVSCode(setupInfo, ide.Options, vscode.FlavorBob)
-	case string(config2.IDEOpenVSCode), string(config2.IDECodeServer), string(config2.IDEVSCodeWeb):
+	case string(config2.IDEOpenVSCode), string(config2.IDECodeServer), string(config2.IDEVSCodeWeb),
+		string(config2.IDEOpenCodeWeb):
 		return cmd.setupBrowserIDE(ide.Name, setupInfo, ide.Options)
 	case string(config2.IDEGoland):
 		return jetbrains.NewGolandServer(config.GetRemoteUser(setupInfo), ide.Options).
@@ -731,19 +732,20 @@ func (cmd *SetupContainerCmd) setupBrowserIDE(
 	}
 
 	server := b.newServer(browserServerSpec{
-		extensions: vsCodeConfiguration.Extensions,
-		settings:   settings,
-		userName:   config.GetRemoteUser(setupInfo),
-		host:       "0.0.0.0",
-		port:       strconv.Itoa(b.defaultPort),
-		values:     ideOptions,
+		extensions:      vsCodeConfiguration.Extensions,
+		settings:        settings,
+		userName:        config.GetRemoteUser(setupInfo),
+		host:            "0.0.0.0",
+		port:            strconv.Itoa(b.defaultPort),
+		workspaceFolder: setupInfo.SubstitutionContext.ContainerWorkspaceFolder,
+		values:          ideOptions,
 	})
 
 	if err := server.Install(); err != nil {
 		return err
 	}
 
-	if len(vsCodeConfiguration.Extensions) > 0 {
+	if b.installExtensions && len(vsCodeConfiguration.Extensions) > 0 {
 		if err := cmd.startBrowserExtensionsInstall(b, vsCodeConfiguration.Extensions); err != nil {
 			return fmt.Errorf("install extensions: %w", err)
 		}

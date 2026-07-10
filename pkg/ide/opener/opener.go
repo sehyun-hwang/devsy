@@ -20,6 +20,7 @@ import (
 	"github.com/devsy-org/devsy/pkg/ide/jetbrains"
 	"github.com/devsy-org/devsy/pkg/ide/jupyter"
 	"github.com/devsy-org/devsy/pkg/ide/marimo"
+	"github.com/devsy-org/devsy/pkg/ide/opencodeweb"
 	"github.com/devsy-org/devsy/pkg/ide/openvscode"
 	"github.com/devsy-org/devsy/pkg/ide/rstudio"
 	"github.com/devsy-org/devsy/pkg/ide/vscode"
@@ -101,6 +102,8 @@ func browserIDEOpener(
 		return openCodeServerBrowser, true
 	case string(config.IDEVSCodeWeb):
 		return openVSCodeWebBrowser, true
+	case string(config.IDEOpenCodeWeb):
+		return openOpenCodeWebBrowser, true
 	case string(config.IDEJupyterNotebook):
 		return openJupyterBrowser, true
 	case string(config.IDEMarimo):
@@ -460,6 +463,25 @@ func openVSCodeWebBrowser(
 		LogName: "vscode-web",
 		TargetURLFn: func(port int, folder string) string {
 			return fmt.Sprintf("http://localhost:%d/?folder=%s", port, url.QueryEscape(folder))
+		},
+	})
+}
+
+func openOpenCodeWebBrowser(
+	ctx context.Context,
+	ideOptions map[string]config.OptionValue,
+	params IDEParams,
+) (string, error) {
+	return openBrowserIDE(ctx, params, browserIDESpec{
+		BindAddrOption: opencodeweb.Options.GetValue(ideOptions, opencodeweb.BindAddressOption),
+		DefaultPort:    opencodeweb.DefaultOpenCodeWebPort,
+		ForwardPorts: opencodeweb.Options.GetValue(
+			ideOptions, opencodeweb.ForwardPortsOption,
+		) == config.BoolTrue,
+		Label:   LabelOpenCodeWeb,
+		LogName: "opencode-web",
+		TargetURLFn: func(port int, _ string) string {
+			return fmt.Sprintf("http://localhost:%d/", port)
 		},
 	})
 }

@@ -69,6 +69,12 @@ func TestOpenDesktopIDE_HeadlessShortCircuits(t *testing.T) {
 // an in-container IDE install failure. Previously Open would nil-deref on
 // params.Result.SubstitutionContext.ContainerWorkspaceFolder; now it must
 // return a descriptive error before dispatching to any per-IDE handler.
+func TestIsBrowserIDE_OpenCodeWeb(t *testing.T) {
+	if !IsBrowserIDE(string(config.IDEOpenCodeWeb)) {
+		t.Fatal("expected opencode-web to be classified as a browser IDE")
+	}
+}
+
 func TestOpen_NilResultRejected(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -80,6 +86,7 @@ func TestOpen_NilResultRejected(t *testing.T) {
 	ides := []string{
 		string(config.IDEJupyterNotebook),
 		string(config.IDEOpenVSCode),
+		string(config.IDEOpenCodeWeb),
 		string(config.IDEVSCode),
 	}
 	for _, tt := range tests {

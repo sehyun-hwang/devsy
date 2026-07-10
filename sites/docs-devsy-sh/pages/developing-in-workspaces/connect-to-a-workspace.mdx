@@ -14,18 +14,39 @@ Change the default IDE globally with `devsy ide use vscode`, or per workspace wi
 ### VS Code Browser
 
 Devsy can open VS Code in a browser tab. It installs [openvscode-server](https://github.com/gitpod-io/openvscode-server) inside the workspace and tunnels a connection to it from localhost. Open the workspace in VS Code browser with:
+
 ```
 devsy workspace up my-workspace --ide openvscode
 ```
 
 To pick a different openvscode version:
+
 ```
 devsy workspace up my-workspace --ide openvscode --ide-option VERSION=v1.76.2
+```
+
+### OpenCode Web
+
+Devsy can run [OpenCode](https://opencode.ai/) inside the workspace and
+expose its web interface through a local browser tunnel:
+
+```
+devsy workspace up my-workspace --ide opencode-web
+```
+
+OpenCode Web starts from the workspace folder with
+`opencode web --hostname 0.0.0.0 --port 10803`. The default install command is
+`curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path`. To
+customize it:
+
+```
+devsy ide set opencode-web -o INSTALL_COMMAND="<install command>"
 ```
 
 ### VS Code
 
 Install the [remote ssh extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) and the [code CLI](https://code.visualstudio.com/docs/editor/command-line). Then start the workspace in VS Code with:
+
 ```
 devsy workspace up my-workspace --ide vscode
 ```
@@ -37,16 +58,18 @@ If this doesn't work, use the regular SSH connection `WORKSPACE_NAME.devsy` to c
 ### JetBrains Suite (Goland, PyCharm, Intellij etc.)
 
 Install [JetBrains Gateway](https://www.jetbrains.com/remote-development/gateway/) and have a valid JetBrains subscription for your local IDE. Supported JetBrains IDEs:
-* **CLion (clion)**
-* **Goland (goland)**
-* **PyCharm (pycharm)**
-* **Intellij (intellij)**
-* **PhpStorm (phpstorm)**
-* **WebStorm (webstorm)**
-* **Rider (rider)**
-* **RubyMine (rubymine)**
+
+- **CLion (clion)**
+- **Goland (goland)**
+- **PyCharm (pycharm)**
+- **Intellij (intellij)**
+- **PhpStorm (phpstorm)**
+- **WebStorm (webstorm)**
+- **Rider (rider)**
+- **RubyMine (rubymine)**
 
 Start your workspace with:
+
 ```
 devsy workspace up my-workspace --ide goland
 ```
@@ -54,6 +77,7 @@ devsy workspace up my-workspace --ide goland
 Devsy installs the GoLand server binary into the workspace and opens JetBrains Gateway. After installation, the Gateway SSH dialog appears pre-filled — click **Check Connection and Continue** to start the IDE inside the workspace.
 
 To pick a different IDE version:
+
 ```
 devsy workspace up my-workspace --ide goland --ide-option VERSION=2022.3.3
 ```
@@ -69,6 +93,7 @@ Fleet only works by manually adding an SSH connection to `WORKSPACE_NAME.devsy`.
 ### SSH
 
 When a workspace is created, Devsy adds an entry for `WORKSPACE_NAME.devsy` to `~/.ssh/config`. Connect with:
+
 ```
 ssh WORKSPACE_NAME.devsy
 ```
@@ -78,11 +103,13 @@ Any IDE that supports remote development over SSH can also use this host.
 ### Devsy CLI
 
 If you don't have `ssh` installed or can't connect through an IDE, use the Devsy CLI:
+
 ```
 devsy workspace ssh my-workspace
 ```
 
 Run a command non-interactively:
+
 ```
 devsy workspace ssh my-workspace --command "echo Hello World"
 ```
@@ -94,11 +121,13 @@ Configure how Devsy opens workspaces with these commands.
 ### Configure IDE Options
 
 Each IDE supports options like version and download path. List them with:
+
 ```
 devsy ide get openvscode
 ```
 
 Change an option with:
+
 ```
 devsy ide set openvscode -o VERSION=v1.76.2
 ```
@@ -106,6 +135,7 @@ devsy ide set openvscode -o VERSION=v1.76.2
 ### Change Default IDE
 
 Set the default IDE Devsy uses to open workspaces:
+
 ```
 devsy ide use vscode
 ```
@@ -113,6 +143,7 @@ devsy ide use vscode
 ### List supported IDEs
 
 List every IDE Devsy supports:
+
 ```
 devsy ide list
 ```

@@ -16,6 +16,7 @@ import (
 	"github.com/devsy-org/devsy/pkg/ide/jetbrains"
 	"github.com/devsy-org/devsy/pkg/ide/jupyter"
 	"github.com/devsy-org/devsy/pkg/ide/marimo"
+	"github.com/devsy-org/devsy/pkg/ide/opencodeweb"
 	"github.com/devsy-org/devsy/pkg/ide/openvscode"
 	"github.com/devsy-org/devsy/pkg/ide/rstudio"
 	"github.com/devsy-org/devsy/pkg/ide/vscode"
@@ -73,6 +74,13 @@ var AllowedIDEs = []AllowedIDE{
 		DisplayName: "VS Code for the Web",
 		Options:     vscodeweb.Options,
 		Icon:        config.WebsiteAssetsURL + "/vscode-web.svg",
+		Group:       config.IDEGroupPrimary,
+	},
+	{
+		Name:        config.IDEOpenCodeWeb,
+		DisplayName: "OpenCode Web",
+		Options:     opencodeweb.Options,
+		Icon:        "https://opencode.ai/favicon.svg",
 		Group:       config.IDEGroupPrimary,
 	},
 	{

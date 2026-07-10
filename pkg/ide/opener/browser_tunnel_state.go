@@ -38,6 +38,10 @@ const LabelCodeServer = "code-server"
 // (code serve-web) browser-IDE tunnel.
 const LabelVSCodeWeb = "vscode-web"
 
+// LabelOpenCodeWeb is the TunnelState.Label value used for the OpenCode Web
+// browser-IDE tunnel.
+const LabelOpenCodeWeb = "opencode-web"
+
 // TunnelState describes a running browser tunnel for a workspace.
 //
 // CreateTime is the helper process's creation timestamp in milliseconds

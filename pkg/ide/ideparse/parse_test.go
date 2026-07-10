@@ -8,8 +8,9 @@ import (
 )
 
 const (
-	ideOpenVSCode = "openvscode"
-	ideVSCode     = "vscode"
+	ideOpenCodeWeb = "opencode-web"
+	ideOpenVSCode  = "openvscode"
+	ideVSCode      = "vscode"
 )
 
 // setupTempHome redirects the path manager to a temp HOME so
@@ -27,6 +28,18 @@ func emptyConfig() *config.Config {
 		Contexts: map[string]*config.ContextConfig{
 			config.DefaultContext: {},
 		},
+	}
+}
+
+func TestGetIDEOptions_OpenCodeWeb(t *testing.T) {
+	options, err := GetIDEOptions(ideOpenCodeWeb)
+	if err != nil {
+		t.Fatalf("GetIDEOptions(%q): %v", ideOpenCodeWeb, err)
+	}
+	for _, key := range []string{"FORWARD_PORTS", "BIND_ADDRESS", "INSTALL_COMMAND"} {
+		if _, ok := options[key]; !ok {
+			t.Errorf("expected option %q", key)
+		}
 	}
 }
 

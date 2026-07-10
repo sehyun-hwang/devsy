@@ -9,6 +9,7 @@ const (
 	IDEOpenVSCode      IDE = "openvscode"
 	IDECodeServer      IDE = "code-server"
 	IDEVSCodeWeb       IDE = "vscode-web"
+	IDEOpenCodeWeb     IDE = "opencode-web"
 	IDEIntellij        IDE = "intellij"
 	IDEGoland          IDE = "goland"
 	IDERustRover       IDE = "rustrover"
